@@ -1,109 +1,23 @@
 import {
   AdditiveBlending, AmbientLight, BoxGeometry, BufferGeometry, CatmullRomCurve3, Color,
-  CylinderGeometry, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute, FogExp2,
-  Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, Object3D, Path, PerspectiveCamera, PlaneGeometry, Points,
-  PointsMaterial, RingGeometry, Scene, ShaderMaterial, Shape, ShapePath, SRGBColorSpace,
+  DirectionalLight, ExtrudeGeometry, Float32BufferAttribute, FogExp2,
+  Group, LineBasicMaterial, LineSegments, MathUtils, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Points,
+  PointsMaterial, Scene, ShaderMaterial, ShapePath, SRGBColorSpace,
   Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
-import layout from './board.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import lettering from './wordmark.js';
 
-const TAU = 2 * Math.PI;
-const MM = .02;
 const RAD = Math.PI / 180;
 const FLIGHT_END = 7.8;
+const ORBIT_START = 10.2;
+const FRAME_INTERVAL = 1000 / 60 - 1;
 const box = new BoxGeometry(1, 1, 1);
-const instance = new Object3D();
 
 function surface(color, roughness, metalness = 0, extra = {}) {
   return new MeshStandardMaterial({ color, roughness, metalness, ...extra });
-}
-
-function instances(group, geometry, material, values) {
-  if (!values.length) return;
-  const batch = new InstancedMesh(geometry, material, values.length);
-  values.forEach(([x, y, z, w, h, d, angle], i) => {
-    instance.position.set(x * MM, y * MM, z * MM);
-    instance.scale.set(w * MM, h * MM, d * MM);
-    instance.rotation.set(0, 0, angle * RAD);
-    instance.updateMatrix();
-    batch.setMatrixAt(i, instance.matrix);
-  });
-  batch.instanceMatrix.needsUpdate = true;
-  group.add(batch);
-}
-
-function buildBoard() {
-  const board = new Group();
-  const [radius, bore, height] = layout.outline;
-  const shape = new Shape();
-  shape.absarc(0, 0, radius * MM, 0, TAU);
-  for (const [x, y, r] of [[0, 0, bore], ...layout.holes]) {
-    const hole = new Path();
-    hole.absarc(x * MM, y * MM, r * MM, 0, TAU, true);
-    shape.holes.push(hole);
-  }
-  const laminate = new ExtrudeGeometry(shape, {
-    depth: height * MM, bevelEnabled: false, curveSegments: 32,
-  });
-  board.add(new Mesh(laminate, [surface(0x164b43, .60, .18), surface(0x583e32, .80, .16)]));
-  const edge = new Mesh(new RingGeometry((radius - .18) * MM, radius * MM, 96),
-    surface(0x488d73, .45, .20));
-  edge.position.z = height * MM + .0003;
-  board.add(edge);
-
-  const gold = surface(0xd29a56, .36, .42, { emissive: 0x472616, emissiveIntensity: .2 });
-  const plated = layout.holes.filter(([, , , copper]) => copper);
-  const rings = plated.map(([x, y, r]) => [x, y, height + .014, r * 3, r * 3, 1, 0]);
-  instances(board, new RingGeometry(.3333, .5, 24), gold, rings);
-  const squarePads = [], roundPads = [];
-  for (const [x, y, w, h, angle, round] of layout.pads) {
-    if (round && plated.some(([x0, y0]) => x0 === x && y0 === y)) continue;
-    (round ? roundPads : squarePads).push([x, y, height + .024, w, h, .042, angle]);
-  }
-  instances(board, box, gold, squarePads);
-  const button = new CylinderGeometry(.5, .5, 1, 12).rotateX(Math.PI / 2);
-  instances(board, button, gold, roundPads);
-
-  const colors = [
-    surface(0x272431, .72), surface(0xa96f51, .65), surface(0x222433, .82),
-    surface(0x343345, .76), surface(0x191a26, .58), surface(0x7d838b, .34, .62),
-  ];
-  const bodies = colors.map(() => []);
-  const pins = [], silk = [], indices = [];
-  for (const [x, y, w, h, z, angle, material] of layout.parts) {
-    const chip = material === 2;
-    const width = chip ? w * (w > 2.5 ? .74 : .87) : w;
-    const depth = material === 4 ? h * .83 : h;
-    const azimuth = angle * RAD;
-    const cos = Math.cos(azimuth), sin = Math.sin(azimuth);
-    bodies[material].push([x, y, height + z * .5 + .015, width, depth, z, angle]);
-    if (material === 0 || material === 1 || material === 5) {
-      for (const side of [-1, 1]) {
-        const shift = side * w * .405;
-        pins.push([x + cos * shift, y + sin * shift, height + z * .49,
-          w * .22, h * 1.014, z * .97, angle]);
-      }
-    }
-    if (Math.min(w, h) >= 1.25) {
-      for (const side of [-1, 1]) {
-        const shift = side * (depth / 2 + .13);
-        silk.push([x - sin * shift, y + cos * shift, height + .055,
-          width * .85, .061, .025, angle]);
-      }
-    }
-    if (chip && w > 2.6 && h > 2.6) {
-      const offX = -width * .29, offY = depth * .28;
-      indices.push([x + cos * offX - sin * offY, y + sin * offX + cos * offY,
-        height + z + .04, .22, .22, .03, angle]);
-    }
-  }
-  colors.forEach((mat, i) => instances(board, box, mat, bodies[i]));
-  instances(board, box, surface(0xb0aaa2, .38, .57), pins);
-  instances(board, box, new MeshBasicMaterial({ color: 0x9bb5ad }), silk);
-  instances(board, button, new MeshBasicMaterial({ color: 0xbec2b9 }), indices);
-  return board;
 }
 
 function lineGrid() {
@@ -155,6 +69,7 @@ function addLight(scene, color, intensity, x, y, z) {
   const lamp = new DirectionalLight(color, intensity);
   lamp.position.set(x, y, z);
   scene.add(lamp);
+  return lamp;
 }
 
 function localBox(parent, material, w, h, d, x, y, z) {
@@ -289,7 +204,7 @@ function shipWordmark() {
       new Vector3(0, .34, reveal),
     ]);
   }
-  return { ship, aim, track };
+  return { ship, aim, track, width };
 }
 
 function softBackdrop() {
@@ -326,7 +241,7 @@ export function mountOrbit(root, reducedMotion) {
   const canvas = root.querySelector('canvas');
   const button = root.querySelector('[data-medley-toggle]');
   const replay = root.querySelector('[data-medley-replay]');
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
   if (!gl) return;
 
   const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true });
@@ -339,15 +254,16 @@ export function mountOrbit(root, reducedMotion) {
   background.fog = new FogExp2(0x130e23, .055);
   const camera = new PerspectiveCamera(36, 1, .08, 42);
   const mount = new Group();
-  const board = buildBoard();
+  const board = new Group();
   mount.add(board);
   const sun = sunset();
-  const { ship, aim, track } = shipWordmark();
-  scene.add(mount, ship, new AmbientLight(0xb9b4d9, 1.13));
+  const { ship, aim, track, width } = shipWordmark();
+  const ambient = new AmbientLight(0xb9b4d9, 1.13);
+  scene.add(mount, ship, ambient);
   background.add(sun, lineGrid(), skyDust());
-  addLight(scene, 0xffe5cd, 2.25, -2, 4, 4);
+  const key = addLight(scene, 0xffe5cd, 2.25, -2, 4, 4);
+  const rim = addLight(scene, 0xff6bbd, 2, 3, 2, -2);
   addLight(scene, 0x5af4ff, 1.4, -4, -1, 1);
-  addLight(scene, 0xff6bbd, 2, 3, 2, -2);
 
   const streams = trafficStream(background);
   const bursts = [
@@ -356,41 +272,80 @@ export function mountOrbit(root, reducedMotion) {
     laser(background, 0x9e78ff, .83, -4.7, .39, 11.4),
   ];
   const pointer = new Vector2();
+  const aimBoard = new Vector3();
+  const cameraBoard = new Vector3();
+  const sight = new Vector3();
+  const { lerp, smoothstep } = MathUtils;
   let compact = false, elapsed = 0, last = null, token = 0;
   let inView = true, paused = false, lost = false, lastPaint = 0;
   let flight = track(1);
   let flyThrough = false;
+  let detailed = false;
+  let modelError = false;
+  let drift = 0;
+
+  function showingPoster() {
+    return modelError && elapsed >= FLIGHT_END;
+  }
 
   function draw(t) {
-    const inFlight = t < FLIGHT_END;
-    if (inFlight !== flyThrough) {
-      flyThrough = inFlight;
-      root.classList.toggle('is-flythrough', inFlight);
+    const mix = smoothstep(t, FLIGHT_END, ORBIT_START);
+    const hideHeading = mix < .80 && !showingPoster();
+    if (hideHeading !== flyThrough) {
+      flyThrough = hideHeading;
+      root.classList.toggle('is-flythrough', flyThrough);
     }
-    ship.visible = inFlight;
-    mount.visible = !inFlight;
-    const fov = inFlight ? 40 : 36;
+    if (showingPoster()) {
+      root.classList.remove('is-rendering');
+      button.hidden = true;
+      return;
+    }
+    ship.visible = t < ORBIT_START;
+    mount.visible = detailed && t >= FLIGHT_END;
+    const fov = lerp(40, 36, mix);
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    if (inFlight) {
+    if (t < FLIGHT_END) {
+      // Preserve the close pass and the wide wordmark reveal.
       const portion = Math.min(t / 6.6, 1);
       const heading = .42 * portion + .58 * (portion * portion * (3 - 2 * portion));
       camera.position.copy(flight.getPoint(heading));
       camera.lookAt(aim.getPoint(heading));
       camera.rotation.z += .05 * Math.sin(Math.PI * heading);
+      ship.position.set(0, -.53, -.29);
+      ship.rotation.y = 0;
     } else {
-      const orbitTime = t - FLIGHT_END;
-      const phase = orbitTime * .52;
-      const gx = Math.sin(phase) * .44 + pointer.x * .12;
-      camera.position.set(gx, .12 + .20 * Math.cos(phase), (compact ? 4.48 : 4.12) + .32 * Math.cos(phase * .76));
-      camera.lookAt(0, .02, 0);
-      mount.position.set(compact ? .02 : .72, compact ? -.05 : -.23, 0);
-      mount.rotation.set(-.44 - .16 * Math.sin(phase * .85), -.16 + .13 * Math.sin(phase), .15);
-      mount.scale.setScalar(compact ? .81 : 1.08);
-      board.rotation.z = orbitTime * .30 + .42;
+      const orbitTime = Math.max(0, t - ORBIT_START);
+      const phase = orbitTime * .29;
+      const approach = .5 - .5 * Math.cos(.16 * orbitTime);
+      const detailDistance = compact ? 3.57 : 3.46;
+      const centerX = compact ? .02 : .74;
+      aimBoard.set(0, compact ? -.075 : .014, 0);
+      cameraBoard.set(Math.sin(phase) * .33 + drift * .18,
+        .19 + .17 * Math.cos(phase), detailDistance + .26 - .40 * approach);
+      if (mix < 1) {
+        const reveal = flight.getPoint(1);
+        camera.position.copy(reveal).lerp(cameraBoard, mix);
+        sight.copy(aim.getPoint(1)).lerp(aimBoard, mix);
+        camera.lookAt(sight);
+        const offscreen = reveal.z * Math.tan(20 * RAD) * camera.aspect + 1.6;
+        mount.position.set(lerp(offscreen, centerX, mix), lerp(-1.08, -.16, mix), 0);
+        ship.position.set(-width * 1.25 * mix, -.53 + .52 * mix, -.29 - .58 * mix);
+        ship.rotation.y = -.24 * mix;
+      } else {
+        camera.position.copy(cameraBoard);
+        camera.lookAt(aimBoard);
+        mount.position.set(centerX, -.16, 0);
+      }
+      mount.rotation.set(-.47 - .11 * Math.sin(phase * .9), -.19 + .12 * Math.sin(phase), .12);
+      mount.scale.setScalar(compact ? Math.min(.98, camera.aspect * 1.05) : 1.08);
+      board.rotation.z = .49 + orbitTime * .136;
     }
+    ambient.intensity = lerp(1.13, .94, mix);
+    key.intensity = lerp(2.25, 1.92, mix);
+    rim.intensity = lerp(2, 1.70, mix);
     sun.position.set(compact ? 1 : 3.35, compact ? 1.22 : 1.42, -6.8);
     sun.scale.setScalar(compact ? .79 : 1.08);
     for (const { car, speed, phase: offset } of streams) {
@@ -415,18 +370,23 @@ export function mountOrbit(root, reducedMotion) {
   }
 
   function active() {
-    return inView && !paused && !lost && !document.hidden && !reducedMotion.matches;
+    return inView && !paused && !lost && !document.hidden && !reducedMotion.matches && !showingPoster();
   }
   function update(now) {
     token = 0;
     if (!active()) { last = null; return; }
-    if (last !== null) elapsed += Math.min(.08, (now - last) / 1000);
+    if (last !== null) {
+      const dt = Math.min(.1, (now - last) / 1000);
+      elapsed += dt;
+      if (!detailed && !modelError) elapsed = Math.min(elapsed, FLIGHT_END);
+      drift = lerp(drift, pointer.x, 1 - Math.exp(-4 * dt));
+    }
     last = now;
-    if (now - lastPaint >= 31) {
+    if (now - lastPaint >= FRAME_INTERVAL || showingPoster()) {
       draw(elapsed);
       lastPaint = now;
     }
-    token = requestAnimationFrame(update);
+    if (active()) token = requestAnimationFrame(update);
   }
   function sync() {
     if (active() && !token) token = requestAnimationFrame(update);
@@ -444,7 +404,7 @@ export function mountOrbit(root, reducedMotion) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     flight = track(camera.aspect);
-    const budget = compact ? 740000 : 1480000;
+    const budget = compact ? 620000 : 1350000;
     const dpr = Math.min(window.devicePixelRatio, 1.5, Math.sqrt(budget / (w * h)));
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
@@ -465,6 +425,8 @@ export function mountOrbit(root, reducedMotion) {
     last = null;
     paused = false;
     button.textContent = 'Pause scene';
+    button.hidden = false;
+    root.classList.add('is-rendering');
     draw(elapsed);
     sync();
   });
@@ -482,8 +444,8 @@ export function mountOrbit(root, reducedMotion) {
   document.addEventListener('visibilitychange', sync);
   reducedMotion.addEventListener('change', () => {
     const show = !reducedMotion.matches && !lost;
-    root.classList.toggle('is-rendering', show);
-    button.hidden = !show;
+    root.classList.toggle('is-rendering', show && !showingPoster());
+    button.hidden = !show || showingPoster();
     replay.hidden = !show;
     if (show) resize();
     sync();
@@ -500,8 +462,8 @@ export function mountOrbit(root, reducedMotion) {
     lost = false;
     resize();
     if (!reducedMotion.matches) {
-      root.classList.add('is-rendering');
-      button.hidden = false;
+      root.classList.toggle('is-rendering', !showingPoster());
+      button.hidden = showingPoster();
       replay.hidden = false;
     }
     sync();
@@ -515,4 +477,22 @@ export function mountOrbit(root, reducedMotion) {
     }, { threshold: .02 }).observe(root);
   }
   sync();
+
+  async function loadBoard() {
+    try {
+      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+      const { scene: model } = await loader.loadAsync(root.dataset.boardSrc);
+      await renderer.compileAsync(model, camera, scene);
+      board.add(model);
+      detailed = true;
+      if (paused && elapsed >= FLIGHT_END) draw(elapsed);
+    } catch {
+      modelError = true;
+      if (showingPoster()) draw(elapsed);
+    }
+  }
+
+  // Stage the model during the wordmark shot.
+  if ('requestIdleCallback' in window) requestIdleCallback(loadBoard, { timeout: 400 });
+  else setTimeout(loadBoard, 0);
 }

@@ -39,7 +39,7 @@
   <link rel="preload" href="{{ '/assets/fonts/anton-regular.ttf' | relative_url }}" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="{{ '/assets/fonts/ibm-plex-mono-regular.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ '/assets/tokens.css' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/notebook.css' | relative_url }}?v=4">
+  <link rel="stylesheet" href="{{ '/assets/notebook.css' | relative_url }}?v=5">
   {% if page.medley_scene %}<link rel="stylesheet" href="{{ '/assets/medley/hero.css' | relative_url }}">{% endif %}
   {% if page.math %}
   <script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
@@ -49,22 +49,18 @@
 <body>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header wide">
-    <a class="home-link" href="{{ '/' | relative_url }}">Superposition</a>
+    <a class="home-link" href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Superposition</a>
     <nav aria-label="Main navigation">
-      <a href="{{ '/projects/' | relative_url }}" {% if page.url == '/projects/' or page.collection == 'repos' %}aria-current="page"{% endif %}>Repositories</a>
-      <a class="nav-showing" href="{{ '/now-showing/' | relative_url }}" {% if page.url == '/now-showing/' %}aria-current="page"{% endif %}>Now showing</a>
-      <a href="{{ '/journal/' | relative_url }}" {% if page.url == '/journal/' or page.collection == 'posts' %}aria-current="page"{% endif %}>Journal</a>
-      <a class="nav-series" href="{{ '/series/' | relative_url }}" {% if page.url == '/series/' %}aria-current="page"{% endif %}>Series</a>
-      <a href="{{ '/topics/' | relative_url }}" {% if page.url == '/topics/' %}aria-current="page"{% endif %}>Topics</a>
-      <a href="{{ '/about/' | relative_url }}" {% if page.url == '/about/' %}aria-current="page"{% endif %}>About</a>
+      <a href="{{ '/journal/' | relative_url }}"{% if page.url == '/journal/' or page.collection == 'posts' %} aria-current="page"{% endif %}>Journal</a>
     </nav>
   </header>
   <main id="content" tabindex="-1">{{ content }}</main>
   <footer class="site-footer wide">
-    <div class="wrap">
-      <p>Superposition · {{ site.subtitle }}</p>
-      <p><a href="{{ '/feed.xml' | relative_url }}">RSS</a> <span aria-hidden="true">/</span> <a href="https://github.com/superposition">GitHub</a> <span aria-hidden="true">/</span> <a href="{{ '/credits/' | relative_url }}">Image credits</a> <span aria-hidden="true">/</span> <a href="{{ '/style/' | relative_url }}">Design system</a> <span aria-hidden="true">/</span> <a href="{{ '/series/' | relative_url }}">Series</a> <span aria-hidden="true">/</span> <a href="{{ '/now-showing/' | relative_url }}">Now showing</a> <span aria-hidden="true">/</span> <a href="https://t.me/SuprPosition">Say hello</a></p>
-    </div>
+    <nav aria-label="Footer">
+      <a href="{{ '/projects/' | relative_url }}"{% if page.url == '/projects/' or page.collection == 'repos' %} aria-current="page"{% endif %}>Repositories</a>
+      <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+      <a href="{{ site.repository_url }}">GitHub</a>
+    </nav>
   </footer>
 </body>
 </html>

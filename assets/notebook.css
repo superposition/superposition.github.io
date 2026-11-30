@@ -142,13 +142,6 @@ h1, h2, h3, p, figure, blockquote, ul, ol, dl, dd, dt { margin: 0; }
 .home-link:hover { color: var(--starlight); }
 .home-link:active { color: var(--starlight); }
 
-/* Series and Now showing are sections for a large screen: below 640px they
-   leave the header so the nav stays one row on a phone, and the footer carries
-   them instead. Hidden this way they also leave the tab order, which is why the
-   footer has to carry them — one reachable link at every width, never two. */
-.nav-series, .nav-showing { display: none; }
-@media (min-width: 640px) { .nav-series, .nav-showing { display: inline; } }
-
 /* The command sweep: the shared hover, focus and current-page signal for chrome
    links and for the rows that behave like them, written once here rather than
    per component. A hairline in currentColor scales out of the left edge; it is
@@ -922,15 +915,15 @@ mjx-container[display="true"] { margin-block: var(--space-3) !important; }
 
 .site-footer {
   margin-top: var(--space-open);
-  padding-block: var(--space-3) var(--space-5);
+  padding-block: var(--space-2) var(--space-3);
   border-top: var(--border-hair);
   font: var(--step-1)/1.8 var(--font-mono);
   text-transform: uppercase; letter-spacing: var(--track-label);
   color: var(--dust);
 }
-.site-footer p + p { margin-top: var(--space-1); }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .site-footer a { display: inline-block; padding-block: var(--space-half); color: var(--starlight); text-decoration: none; }
-.site-footer a:hover { color: var(--accent-text); text-decoration: underline; }
+.site-footer a:is(:hover, [aria-current]) { color: var(--accent-text); text-decoration: underline; }
 .site-footer a:active { color: var(--accent-peak); }
 
 /* Repository pages -------------------------------------------------------- */

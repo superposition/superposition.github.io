@@ -66,6 +66,7 @@
   letter-spacing: -.032em;
   text-transform: uppercase;
   text-shadow: 0 2px 32px #150c25a8;
+  transition: opacity .55s ease;
 }
 
 .medley-copy {
@@ -164,4 +165,8 @@
 @media (max-width: 365px) {
   .medley-controls { gap: .45rem; }
   .medley-controls button { padding-inline: .45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medley-content h1 { transition: none; }
 }

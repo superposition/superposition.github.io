@@ -68,3 +68,8 @@ Orbital artwork: generated with OpenAI's built-in image-generation tool from the
 Anton is self-hosted from the Google Fonts repository under the included SIL Open Font License (assets/fonts/OFL-Anton.txt). Body copy uses system monospace fonts. MathJax loads on entry pages. The home page loads a self-hosted Three.js bundle after the poster, with a still for reduced motion and data-saving browsers. There are no analytics.
 
 The home scene source is in `scripts/medley/`. Run `npm ci` and `npm run build` there after changing it. The checked-in bundle in `assets/medley/` is used by Jekyll.
+
+The Medley mesh is loaded during the wordmark fly-through. To refresh it from the saved Medley Blender scene, export the visible package and board collections in Blender's background mode, then optimize the result with meshoptimizer.
+
+    blender -b Medley.blend --python scripts/medley/export-board.py -- cad-raw.glb
+    npx gltfpack@1.3.0 -i cad-raw.glb -o assets/medley/board.glb -cc -si 0.22 -se 0.0016 -sp -sv -vp 14 -vn 8
