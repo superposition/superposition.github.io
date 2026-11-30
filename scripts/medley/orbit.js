@@ -1,16 +1,18 @@
 import {
-  AdditiveBlending, AmbientLight, BoxGeometry, BufferGeometry, Color,
+  AdditiveBlending, AmbientLight, BoxGeometry, BufferGeometry, CatmullRomCurve3, Color,
   CylinderGeometry, DirectionalLight, ExtrudeGeometry, Float32BufferAttribute, FogExp2,
   Group, InstancedMesh, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, Object3D, Path, PerspectiveCamera, PlaneGeometry, Points,
-  PointsMaterial, RingGeometry, Scene, ShaderMaterial, Shape, SRGBColorSpace,
-  Vector2, WebGLRenderer, WebGLRenderTarget,
+  PointsMaterial, RingGeometry, Scene, ShaderMaterial, Shape, ShapePath, SRGBColorSpace,
+  Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import layout from './board.js';
+import lettering from './wordmark.js';
 
 const TAU = 2 * Math.PI;
 const MM = .02;
 const RAD = Math.PI / 180;
+const FLIGHT_END = 7.8;
 const box = new BoxGeometry(1, 1, 1);
 const instance = new Object3D();
 
@@ -214,6 +216,82 @@ function laser(scene, color, y, depth, tilt, cue) {
   return { beam, layers, tilt, cue };
 }
 
+function shipWordmark() {
+  const ship = new Group();
+  ship.position.set(0, -.53, -.29);
+  const face = surface(0xb1bdca, .44, .55);
+  const sides = surface(0x4b506b, .39, .55, { emissive: 0x251233, emissiveIntensity: .31 });
+  face.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n varying vec3 vHull;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vHull = position;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n varying vec3 vHull;')
+      .replace('#include <color_fragment>', [
+        '#include <color_fragment>',
+        'vec2 plate = fract(vHull.xy*vec2(8.,6.) + vec2(mod(floor(vHull.y*6.),2.)*.5,0.));',
+        'float seam = smoothstep(.015,.045,min(plate.x,plate.y));',
+        'float finish = .86 + .14*fract(sin(dot(floor(vHull.xy*vec2(8.,6.)),vec2(19.1,73.))) * 43758.);',
+        'diffuseColor.rgb *= mix(.54,finish,seam);',
+      ].join('\n'));
+  };
+
+  const word = 'SUPERPOSITION';
+  const gap = .037;
+  const width = [...word].reduce((w, ch) => w + lettering[ch][0] + gap, -gap);
+  let offset = -width / 2;
+  const meshes = new Map();
+  for (const ch of word) {
+    const [advance, contours] = lettering[ch];
+    if (!meshes.has(ch)) {
+      const path = new ShapePath();
+      for (const contour of contours) {
+        path.moveTo(...contour[0]);
+        for (const [x, y] of contour.slice(1)) path.lineTo(x, y);
+        path.currentPath.closePath();
+      }
+      const shapes = path.toShapes();
+      meshes.set(ch, new ExtrudeGeometry(shapes, {
+        depth: .32, bevelEnabled: true, bevelSize: .022, bevelThickness: .027,
+        bevelSegments: 2, curveSegments: 1,
+      }));
+    }
+    const letter = new Mesh(meshes.get(ch), [face, sides]);
+    letter.position.x = offset;
+    ship.add(letter);
+    offset += advance + gap;
+  }
+  const keels = surface(0x39384c, .52, .48);
+  const running = new MeshBasicMaterial({ color: 0x57d8ee });
+  const signal = new MeshBasicMaterial({ color: 0xf3a470 });
+  localBox(ship, keels, width * 1.02, .055, .35, 0, -.063, .127);
+  localBox(ship, sides, width * .96, .024, .11, 0, -.111, .08);
+  localBox(ship, running, width * .95, .006, .01, 0, -.041, .308);
+  for (let i = -27; i <= 27; i++) {
+    localBox(ship, i % 11 === 0 ? signal : running,
+      i % 6 === 0 ? .045 : .013, .015, .017, i * width / 58, -.075, .306);
+  }
+
+  const aim = new CatmullRomCurve3([
+    new Vector3(-width * .30, -.07, -.17),
+    new Vector3(-width * .06, -.14, -.15),
+    new Vector3(width * .34, -.16, -.15),
+    new Vector3(width * .19, -.04, -.21),
+    new Vector3(0, -.05, -.18),
+  ]);
+  function track(aspect) {
+    const reveal = Math.max(5.8, width / (2 * Math.tan(20 * RAD) * aspect * .84));
+    return new CatmullRomCurve3([
+      new Vector3(-width * .60, .14, 1.25),
+      new Vector3(-width * .25, .27, .56),
+      new Vector3(width * .06, .57, .37),
+      new Vector3(width * .49, .54, 1.55),
+      new Vector3(0, .34, reveal),
+    ]);
+  }
+  return { ship, aim, track };
+}
+
 function softBackdrop() {
   const target = new WebGLRenderTarget(1, 1);
   const pixel = new Vector2(1, 1);
@@ -247,6 +325,7 @@ export function mountOrbit(root, reducedMotion) {
   if (!root || reducedMotion.matches) return;
   const canvas = root.querySelector('canvas');
   const button = root.querySelector('[data-medley-toggle]');
+  const replay = root.querySelector('[data-medley-replay]');
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!gl) return;
 
@@ -263,7 +342,8 @@ export function mountOrbit(root, reducedMotion) {
   const board = buildBoard();
   mount.add(board);
   const sun = sunset();
-  scene.add(mount, new AmbientLight(0xb9b4d9, 1.13));
+  const { ship, aim, track } = shipWordmark();
+  scene.add(mount, ship, new AmbientLight(0xb9b4d9, 1.13));
   background.add(sun, lineGrid(), skyDust());
   addLight(scene, 0xffe5cd, 2.25, -2, 4, 4);
   addLight(scene, 0x5af4ff, 1.4, -4, -1, 1);
@@ -278,16 +358,39 @@ export function mountOrbit(root, reducedMotion) {
   const pointer = new Vector2();
   let compact = false, elapsed = 0, last = null, token = 0;
   let inView = true, paused = false, lost = false, lastPaint = 0;
+  let flight = track(1);
+  let flyThrough = false;
 
   function draw(t) {
-    const phase = t * .52;
-    const gx = Math.sin(phase) * .44 + pointer.x * .12;
-    camera.position.set(gx, .12 + .20 * Math.cos(phase), (compact ? 4.48 : 4.12) + .32 * Math.cos(phase * .76));
-    camera.lookAt(0, .02, 0);
-    mount.position.set(compact ? .02 : .72, compact ? -.05 : -.23, 0);
-    mount.rotation.set(-.44 - .16 * Math.sin(phase * .85), -.16 + .13 * Math.sin(phase), .15);
-    mount.scale.setScalar(compact ? .81 : 1.08);
-    board.rotation.z = t * .30 + .42;
+    const inFlight = t < FLIGHT_END;
+    if (inFlight !== flyThrough) {
+      flyThrough = inFlight;
+      root.classList.toggle('is-flythrough', inFlight);
+    }
+    ship.visible = inFlight;
+    mount.visible = !inFlight;
+    const fov = inFlight ? 40 : 36;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    if (inFlight) {
+      const portion = Math.min(t / 6.6, 1);
+      const heading = .42 * portion + .58 * (portion * portion * (3 - 2 * portion));
+      camera.position.copy(flight.getPoint(heading));
+      camera.lookAt(aim.getPoint(heading));
+      camera.rotation.z += .05 * Math.sin(Math.PI * heading);
+    } else {
+      const orbitTime = t - FLIGHT_END;
+      const phase = orbitTime * .52;
+      const gx = Math.sin(phase) * .44 + pointer.x * .12;
+      camera.position.set(gx, .12 + .20 * Math.cos(phase), (compact ? 4.48 : 4.12) + .32 * Math.cos(phase * .76));
+      camera.lookAt(0, .02, 0);
+      mount.position.set(compact ? .02 : .72, compact ? -.05 : -.23, 0);
+      mount.rotation.set(-.44 - .16 * Math.sin(phase * .85), -.16 + .13 * Math.sin(phase), .15);
+      mount.scale.setScalar(compact ? .81 : 1.08);
+      board.rotation.z = orbitTime * .30 + .42;
+    }
     sun.position.set(compact ? 1 : 3.35, compact ? 1.22 : 1.42, -6.8);
     sun.scale.setScalar(compact ? .79 : 1.08);
     for (const { car, speed, phase: offset } of streams) {
@@ -340,6 +443,7 @@ export function mountOrbit(root, reducedMotion) {
     compact = w < 740;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    flight = track(camera.aspect);
     const budget = compact ? 740000 : 1480000;
     const dpr = Math.min(window.devicePixelRatio, 1.5, Math.sqrt(budget / (w * h)));
     renderer.setPixelRatio(dpr);
@@ -354,7 +458,16 @@ export function mountOrbit(root, reducedMotion) {
   resize();
   root.classList.add('is-rendering');
   button.hidden = false;
+  replay.hidden = false;
 
+  replay.addEventListener('click', () => {
+    elapsed = 0;
+    last = null;
+    paused = false;
+    button.textContent = 'Pause scene';
+    draw(elapsed);
+    sync();
+  });
   button.addEventListener('click', () => {
     paused = !paused;
     button.textContent = paused ? 'Play scene' : 'Pause scene';
@@ -371,6 +484,7 @@ export function mountOrbit(root, reducedMotion) {
     const show = !reducedMotion.matches && !lost;
     root.classList.toggle('is-rendering', show);
     button.hidden = !show;
+    replay.hidden = !show;
     if (show) resize();
     sync();
   });
@@ -379,6 +493,7 @@ export function mountOrbit(root, reducedMotion) {
     lost = true;
     root.classList.remove('is-rendering');
     button.hidden = true;
+    replay.hidden = true;
     sync();
   });
   canvas.addEventListener('webglcontextrestored', () => {
@@ -387,6 +502,7 @@ export function mountOrbit(root, reducedMotion) {
     if (!reducedMotion.matches) {
       root.classList.add('is-rendering');
       button.hidden = false;
+      replay.hidden = false;
     }
     sync();
   });

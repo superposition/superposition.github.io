@@ -157,3 +157,11 @@
     justify-content: space-between;
   }
 }
+
+.medley-hero.is-rendering.is-flythrough h1 { opacity: 0; }
+.medley-hero.is-rendering.is-flythrough .medley-name { visibility: hidden; }
+
+@media (max-width: 365px) {
+  .medley-controls { gap: .45rem; }
+  .medley-controls button { padding-inline: .45rem; }
+}
