@@ -59,7 +59,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 let failures = 0;
 let checked = 0;
 for (const story of stories) {
-  await page.goto(`${origin}/iframe.html?id=${story.id}&viewMode=story`, { waitUntil: 'load' });
+  await page.goto(`${origin}/iframe.html?id=${story.id}&viewMode=story&a11y-audit=1`, { waitUntil: 'load' });
   try {
     await page.waitForSelector('#storybook-root > *', { timeout: 20000 });
   } catch {

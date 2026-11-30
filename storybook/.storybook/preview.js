@@ -8,6 +8,10 @@ import '../../assets/notebook.css';
 // values are copied from the same tokens. See .storybook/theme.ts.
 import { workbenchTheme } from './theme';
 
+// The standalone audit runs Axe itself on these iframe visits.
+const standaloneAudit = typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).has('a11y-audit');
+
 /** @type { import('@storybook/html-vite').Preview } */
 export default {
   parameters: {
@@ -46,7 +50,7 @@ export default {
     // `npm run a11y`, which runs axe over the whole build and exits non-zero.
     // Set to "error" here and every story would fail the interaction run too,
     // which would make one violation report twice.
-    a11y: { test: 'todo' },
+    a11y: { test: standaloneAudit ? 'off' : 'todo' },
 
     options: {
       storySort: {
