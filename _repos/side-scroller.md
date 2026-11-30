@@ -1,12 +1,12 @@
 ---
-repo: superposition/zig-wasm-webgpu-hallway-shooter
-title: Hallway Shooter
-slug: zig-wasm-webgpu-hallway-shooter
-tagline: A hallway shooter whose simulation is Zig compiled to WebAssembly and drawn with WebGPU
+repo: superposition/side-scroller
+title: Side Scroller
+slug: side-scroller
+tagline: A browser game with a Zig simulation and a WebGPU renderer
 language: JavaScript
 stars: 0
 pushed: 2025-12-12
-url: https://github.com/superposition/zig-wasm-webgpu-hallway-shooter
+url: https://github.com/superposition/side-scroller
 order: 17
 ---
 
@@ -15,8 +15,8 @@ order: 17
 A dark browser canvas holding one vertical corridor, 320 units wide and 720 tall. A green box sits near the top of it and the corridor streams up toward that box: orange rectangles and blue swinging rectangles climb the screen while white four-pixel bullets travel down into them. A monospace HUD in the corner prints the score and the keys — WASD or arrows to move, Space to shoot, R to reset — and the rest of the page is empty.
 
 <figure>
-  <img src="/assets/repos/zig-wasm-webgpu-hallway-shooter/corridor-open-1440.webp"
-       srcset="/assets/repos/zig-wasm-webgpu-hallway-shooter/corridor-open-720.webp 720w, /assets/repos/zig-wasm-webgpu-hallway-shooter/corridor-open-1440.webp 1440w"
+  <img src="/assets/repos/side-scroller/corridor-open-1440.webp"
+       srcset="/assets/repos/side-scroller/corridor-open-720.webp 720w, /assets/repos/side-scroller/corridor-open-1440.webp 1440w"
        sizes="(min-width: 1040px) 1000px, 100vw"
        width="1440" height="900" style="height:auto" loading="lazy" decoding="async"
        alt="A dark vertical corridor with a green player box near the top, orange and blue obstacle rectangles climbing toward it, and a small monospace score readout.">
@@ -34,8 +34,8 @@ Three runtimes do the work in sequence. The simulation is a Zig program compiled
 `web/src/sim.worker.js` instantiates `/dist/game.wasm`, calls `step` from a 16 ms interval, copies the frame out of the module's memory into a fresh `Float32Array`, and transfers that buffer to the main thread so it can be read without waiting on the worker. `web/src/main.js` holds the WebGPU side: one pipeline, a six-vertex unit quad, and per-instance attributes for position, size and colour. The vertex shader converts hall pixels to clip space through a uniform holding the canvas size, and the corridor is letterboxed with `min(width / 320, height / 720)`.
 
 <figure>
-  <img src="/assets/repos/zig-wasm-webgpu-hallway-shooter/corridor-moving-1440.webp"
-       srcset="/assets/repos/zig-wasm-webgpu-hallway-shooter/corridor-moving-720.webp 720w, /assets/repos/zig-wasm-webgpu-hallway-shooter/corridor-moving-1440.webp 1440w"
+  <img src="/assets/repos/side-scroller/corridor-moving-1440.webp"
+       srcset="/assets/repos/side-scroller/corridor-moving-720.webp 720w, /assets/repos/side-scroller/corridor-moving-1440.webp 1440w"
        sizes="(min-width: 1040px) 1000px, 100vw"
        width="1440" height="900" style="height:auto" loading="lazy" decoding="async"
        alt="The same corridor twelve seconds later, obstacles in new positions and the score readout at 2822.">
