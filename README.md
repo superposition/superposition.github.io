@@ -65,4 +65,6 @@ The script calls `gh repo list` with your own GitHub CLI session and keeps publi
 
 Orbital artwork: generated with OpenAI's built-in image-generation tool from the user-approved concept, then extracted with the same tool. PNG is the source; WebP is the delivery format. Prompt: preserve the two interlocking rough black orbital rings and vermilion disc, remove all typography, navigation, captions, dividers, and thumbnails; render on a pure white background for ink blending on the site. Initial concept: bold primitive graphic journal with oversized condensed Superposition lettering, pale paper, black ink, a red disc, and sparse typography.
 
-Anton is self-hosted from the Google Fonts repository under the included SIL Open Font License (assets/fonts/OFL-Anton.txt). Body copy uses system monospace fonts. No runtime JavaScript except MathJax on entry pages; no analytics, no third-party scripts.
+Anton is self-hosted from the Google Fonts repository under the included SIL Open Font License (assets/fonts/OFL-Anton.txt). Body copy uses system monospace fonts. MathJax loads on entry pages. The home page loads a self-hosted Three.js bundle after the poster, with a still for reduced motion and data-saving browsers. There are no analytics.
+
+The home scene source is in `scripts/medley/`. Run `npm ci` and `npm run build` there after changing it. The checked-in bundle in `assets/medley/` is used by Jekyll.

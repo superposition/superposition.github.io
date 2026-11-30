@@ -1,0 +1,10 @@
+{
+  "name": "superposition-medley-hero",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild orbit.js --bundle --minify --format=esm --target=es2020 --supported:template-literal=false --legal-comments=eof --outfile=../../assets/medley/orbit.js"
+  },
+  "dependencies": { "three": "0.171.0" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

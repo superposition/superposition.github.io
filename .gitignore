@@ -4,3 +4,4 @@ _site-drafts/
 .jekyll-cache/
 .bundle/
 vendor/
+node_modules/

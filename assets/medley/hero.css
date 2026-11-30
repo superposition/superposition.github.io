@@ -1,0 +1,159 @@
+.medley-hero {
+  --scene-paper: #f4efed;
+  --scene-muted: #d4c9d9;
+  --scene-base: #100c19;
+  position: relative;
+  isolation: isolate;
+  min-height: min(920px, max(620px, 88svh));
+  overflow: hidden;
+  background: var(--scene-base);
+  color: var(--scene-paper);
+}
+
+.medley-stage, .medley-stage::after, .medley-canvas, .medley-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.medley-stage {
+  z-index: -1;
+  background: radial-gradient(ellipse at 74% 40%, #38223f, transparent 61%), #120e1c;
+}
+
+.medley-stage::after {
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #100c19d9, #100c195e 33%, transparent 60%),
+    linear-gradient(0deg, #100c19de, transparent 33%, transparent 76%, #100c1959);
+}
+
+.medley-poster {
+  object-fit: cover;
+  object-position: 62% 46%;
+}
+
+.medley-canvas {
+  display: block;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.medley-hero.is-rendering .medley-canvas { opacity: 1; }
+.medley-hero.is-rendering .medley-poster { opacity: 0; }
+
+.medley-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: inherit;
+  padding-top: clamp(2rem, 5.2vw, 5rem);
+  padding-bottom: clamp(1.8rem, 4.3vw, 4rem);
+  pointer-events: none;
+}
+
+.medley-content h1 {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  color: var(--scene-paper);
+  font-family: var(--font-display, Anton, Impact, sans-serif);
+  font-size: clamp(3rem, 13.35vw, 13rem);
+  font-weight: 400;
+  line-height: .92;
+  letter-spacing: -.032em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 32px #150c25a8;
+}
+
+.medley-copy {
+  margin-top: auto;
+  padding: 2.75rem 0 0;
+}
+
+.medley-copy p {
+  max-width: 26ch;
+  margin: 0 0 1.5rem;
+  color: var(--scene-paper);
+  font-size: clamp(1.06rem, 1.65vw, 1.52rem);
+  line-height: 1.45;
+}
+
+.medley-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1.1rem;
+}
+
+.medley-actions a, .medley-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  color: var(--scene-paper);
+  font: inherit;
+  font-size: .76rem;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.medley-actions a:first-child {
+  padding: .45rem .85rem;
+  background: #f4efed;
+  color: #191323;
+}
+
+.medley-actions a:last-child { text-underline-offset: .3em; }
+.medley-actions a:last-child:hover { text-decoration: underline; }
+.medley-actions a:first-child:hover { background: #f2acd4; }
+
+.medley-controls {
+  position: absolute;
+  right: var(--gutter, 2rem);
+  bottom: clamp(1.8rem, 4.3vw, 4rem);
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  color: var(--scene-muted);
+  font-size: .73rem;
+}
+
+.medley-controls button {
+  padding-inline: .75rem;
+  border: 1px solid #b8a6c7;
+  background: #100c19b8;
+  cursor: pointer;
+}
+
+.medley-controls button[hidden] { display: none; }
+.medley-controls button:hover { background: #33233e; }
+
+.medley-topics .topic-list { margin-block: 1rem; }
+
+@media (max-width: 740px) {
+  .medley-hero { min-height: min(820px, max(660px, 86svh)); }
+
+  .medley-stage::after {
+    background: linear-gradient(0deg, #100c19f5 0%, #100c1974 33%, transparent 55%, #100c194d 84%, #100c198c);
+  }
+
+  .medley-content { padding-top: 2.2rem; }
+
+  .medley-content h1 {
+    font-size: clamp(2.65rem, 12.9vw, 6rem);
+    letter-spacing: -.035em;
+  }
+
+  .medley-copy { padding-bottom: 2.7rem; }
+  .medley-copy p { max-width: 25ch; margin-bottom: .65rem; }
+
+  .medley-controls {
+    left: var(--gutter, 1rem);
+    right: var(--gutter, 1rem);
+    bottom: .65rem;
+    justify-content: space-between;
+  }
+}

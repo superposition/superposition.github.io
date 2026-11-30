@@ -2,24 +2,45 @@
 layout: default
 title: Superposition
 description: Notes on mathematics, AI, and the systems behind them.
-image: /assets/art/galaxy/carina-1920.webp
+image: /assets/medley/preview.webp
+medley_scene: true
 ---
-<section class="hero" aria-labelledby="hero-title">
-  <span class="skeleton skeleton-hero" aria-hidden="true"><span class="skeleton-label">Loading the Carina Nebula</span></span>
-  <img src="{{ '/assets/art/galaxy/carina-1600.webp' | relative_url }}" srcset="{{ '/assets/art/galaxy/carina-1600.webp' | relative_url }} 1600w, {{ '/assets/art/galaxy/carina-1920.webp' | relative_url }} 1920w" sizes="100vw" width="1920" height="1111" alt="The Cosmic Cliffs of the Carina Nebula: clouds of rust and blue gas rising against black space." fetchpriority="high">
-  <div class="starfield" aria-hidden="true"></div>
-  <div class="hero-inner wide">
+<section class="medley-hero" aria-labelledby="hero-title" data-medley-hero>
+  <div class="medley-stage">
+    <img class="medley-poster" width="900" height="600" src="{{ '/assets/medley/preview.webp' | relative_url }}" alt="The circular Medley V7 board against a neon skyline." fetchpriority="high">
+    <canvas class="medley-canvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="medley-content wide">
     <h1 id="hero-title">Superposition</h1>
-    <input class="visually-hidden crawl-switch" type="checkbox" id="crawl-hold">
-    <div class="crawl">
-      <p class="lede">Notes on mathematics, AI, and the systems behind them. Written out in full: the argument, the measurement, the working.</p>
+    <div class="medley-copy">
+      <p>Notes on mathematics, AI, and the systems behind them.</p>
+      <nav class="medley-actions" aria-label="Explore Superposition">
+        <a href="{{ '/journal/' | relative_url }}">Read the journal <span aria-hidden="true">&#x2197;</span></a>
+        <a href="{{ '/projects/' | relative_url }}">Explore repositories <span aria-hidden="true">&#x2197;</span></a>
+      </nav>
     </div>
-    <p class="crawl-hold"><label for="crawl-hold">Hold the statement</label></p>
-    <ul class="topic-list" aria-label="Topics">
-      {% for topic in site.data.topics %}{% assign posts = site.posts | where: "topic", topic.slug %}<li><a href="{{ '/journal/' | relative_url }}{% if posts.size > 0 %}#{{ topic.slug }}{% endif %}">{{ topic.name }}</a></li>{% endfor %}
-    </ul>
+    <div class="medley-controls">
+      <span>Medley V7</span>
+      <button type="button" data-medley-toggle hidden>Pause scene</button>
+    </div>
   </div>
 </section>
+<script type="module">
+  const root = document.querySelector('[data-medley-hero]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!motion.matches && !navigator.connection?.saveData) {
+    const load = () => import("{{ '/assets/medley/orbit.js' | relative_url }}")
+      .then(({ mountOrbit }) => mountOrbit(root, motion))
+      .catch(() => { /* The poster remains available. */ });
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
+    else setTimeout(load, 80);
+  }
+</script>
+<nav class="wide medley-topics" aria-label="Topics">
+  <ul class="topic-list">
+    {% for topic in site.data.topics %}{% assign posts = site.posts | where: "topic", topic.slug %}<li><a href="{{ '/journal/' | relative_url }}{% if posts.size > 0 %}#{{ topic.slug }}{% endif %}">{{ topic.name }}</a></li>{% endfor %}
+  </ul>
+</nav>
 <div class="hazard" aria-hidden="true"></div>
 {% include campaign/strip.html %}
 <div class="wrap">
