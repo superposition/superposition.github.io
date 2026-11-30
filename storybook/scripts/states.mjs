@@ -133,7 +133,6 @@ const CONTROLS = [
   { name: 'Table link', selector: '.table td a', type: ['--step-2', 1.5] },
   { name: 'Range link', selector: '.range-link', type: ['--step-1', 1.6] },
   { name: 'Strip pause', selector: '.strip-pause', type: ['--step-1', 1.6] },
-  { name: 'Crawl hold', selector: '.crawl-hold label', type: ['--step-1', 1.6] },
 ];
 
 // A rule may carry a selector list; the control is covered by any part of it.

@@ -40,23 +40,6 @@ const log = `<div class="wrap" style="padding: 24px 0;">
   </ul>
 </div>`;
 
-const crawl = `<section class="hero" style="min-height: 60svh;">
-  <span class="skeleton skeleton-hero" aria-hidden="true"><span class="skeleton-label">Loading the Carina Nebula</span></span>
-  <img src="/assets/art/galaxy/carina-1600.webp" width="1920" height="1111" alt="The Cosmic Cliffs of the Carina Nebula.">
-  <div class="starfield" aria-hidden="true"></div>
-  <div class="hero-inner wide">
-    <h1>Superposition</h1>
-    <input class="visually-hidden crawl-switch" type="checkbox" id="crawl-hold">
-    <div class="crawl">
-      <p class="lede">Notes on mathematics, AI, and the systems behind them. Written out in full: the argument, the measurement, the working.</p>
-    </div>
-    <p class="crawl-hold"><label for="crawl-hold">Hold the statement</label></p>
-    <ul class="topic-list" aria-label="Topics">
-      <li><a href="#storybook-root">Data informatics</a></li><li><a href="#storybook-root">AI</a></li><li><a href="#storybook-root">Matrices</a></li><li><a href="#storybook-root">Kinematics</a></li><li><a href="#storybook-root">Cryptographic proofs</a></li>
-    </ul>
-  </div>
-</section>`;
-
 const doc = (text) => ({ docs: { description: { story: text } } });
 
 export default {
@@ -67,7 +50,7 @@ export default {
     docs: {
       description: {
         component:
-          'The pieces the space-opera identity adds: the chip, the gauge rail, the HUD frame, the notice, the alert, the log entry list and the crawl. /style/ renders every one of them; switch the identity in the toolbar to see each in the identity it belongs to. The three identities are one attribute on <html> — data-lab="c" shipped, "a" instrument, "b" poster — and no page sets it, so this is where they can be compared.',
+          'The pieces the space-opera identity adds: the chip, the gauge rail, the HUD frame, the notice, the alert, and the log entry list. /style/ renders every one of them; switch the identity in the toolbar to see each in the identity it belongs to. The three identities are one attribute on <html> — data-lab="c" shipped, "a" instrument, "b" poster — and no page sets it, so this is where they can be compared.',
       },
     },
   },
@@ -139,9 +122,4 @@ export const Alert = {
 export const LogEntries = {
   args: { body: log },
   parameters: doc('The same entry rows read as a log under the instrument identity: a gauge rule down the side, the stamp in --accent-warm, the title in mono. The rows are one component; the identity changes the face, not the markup.'),
-};
-
-export const Crawl = {
-  args: { body: crawl },
-  parameters: doc('The opening statement on its crawl plane, with the Hold control beneath it. Under the poster identity the plane tips 4 degrees. Under reduced motion the drift, the tilt, the mask and the control all go.'),
 };

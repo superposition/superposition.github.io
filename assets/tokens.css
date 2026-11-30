@@ -17,12 +17,9 @@
    in :root; the others are the same semantic layer over a different ground,
    switched by data-lab on <html>:
 
-     (default, data-lab="c")  photograph first: NASA hero, poster type, amber
-                              chrome, cyan state, grain and vignette
-     data-lab="a"             instrument: amber phosphor on carbon, mono
-                              everywhere, scanlines, gauge rails, log entries
-     data-lab="b"             poster: star field, tracked caps, one cyan
-                              highlight, the opening statement as a crawl
+     (default, data-lab="c")  poster type, amber chrome, cyan state
+     data-lab="a"             instrument type, scanlines, gauge rails, log entries
+     data-lab="b"             tracked caps with a cyan highlight
 
    Components read the semantic tokens only (--void, --star, --accent-text,
    --state …), so an identity is this file plus the scoped rules at the end of
@@ -151,24 +148,6 @@
     repeating-linear-gradient(90deg, var(--rail) 0 var(--rail-bar), transparent var(--rail-bar) var(--rail-pitch))
       0 0 / 100% var(--hair) no-repeat,
     linear-gradient(var(--line), var(--line)) 0 100% / 100% var(--hair) no-repeat;
-
-  /* Grain and vignette: the photograph reads as film, not as stock. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
-  --grain-size: 140px;
-  --grain-opacity: .05;
-  --vignette: radial-gradient(118% 92% at 50% 42%, transparent 46%, rgba(5, 4, 3, .42) 78%, rgba(5, 4, 3, .62) 100%);
-  --hero-scrim: linear-gradient(180deg,
-      rgba(var(--void-rgb), .52) 0%,
-      rgba(var(--void-rgb), .66) 45%,
-      rgba(var(--void-rgb), .93) 80%,
-      rgb(var(--void-rgb)) 100%);
-
-  /* The opening statement's frame: a mask that fades its own top and bottom
-     edge, and the plane it drifts on. The drift is --crawl-travel inside
-     --crawl-pad of padding, so no glyph ever enters the fade. */
-  --crawl-mask: linear-gradient(180deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
-  --crawl-pad: 40px;
-  --crawl-travel: 26px;
 
   /* Campaign posters. What a printed sheet needs on top of the shared palette:
      a lamp behind the key art, the lit rule under it, the cool half of the wash
@@ -306,7 +285,6 @@
   /* Layout widths the components need, so a grid column is never a guess. */
   --gutter: 24px;
   --max-wide: 1200px;
-  --max-crawl: 34rem;
   --figure-max: 1000px;
   --col-name: 15ch;
   --def-min: 11rem;
@@ -318,30 +296,14 @@
   --campaign-col: clamp(220px, 26vw, 360px);
   --skip-offset: -100px;
 
-  /* Heights and one-off measures. A hero is measured against the screen it
-     opens on, so it is the one place a viewport unit is the honest answer. */
-  --hero-min: 88svh;
-  --hero-min-instrument: 82svh;
-  --hero-min-poster: 92svh;
-  --crawl-perspective: 760px;
+  /* Measurements for poster figures and chips. */
   --poster-figure: 42cqi;
   --chip-height: 72px;
 
-  /* Motion. Two families. The slow moves a page makes on its own: the opening
-     statement's crawl over --dur-crawl, the hero photograph's drift over
-     --dur-slow. And the state readings anything the reader touches gets in
-     answer: the hairline that draws under a command, colour on a link, the
-     growth of a thumbnail. The second family only ever animates color,
-     border-color, box-shadow, opacity and transform, so a state never reflows
-     a line. Under prefers-reduced-motion the second family's durations go to
-     zero — see the block at the end of this file — and the first family's
-     animations are stopped in notebook.css. */
-  --dur-slow: 24s;
-  --dur-crawl: 52s;
+  /* Timing for links, figures, and component states. */
   --dur-sweep: 200ms;
   --dur-state: 140ms;
   --dur-glide: 340ms;
-  --ease-soft: ease-in-out;
   --ease-out: cubic-bezier(.2, .55, .25, 1);
 }
 
@@ -380,14 +342,7 @@ html[data-lab="a"] {
   --track-hero: .02em;
   --track-chip: .06em;
   --step-hero: clamp(34px, 7.6vw, 92px);
-  --grain-opacity: .07;
-  --hero-scrim: linear-gradient(180deg,
-      rgba(10, 10, 11, .80) 0%,
-      rgba(10, 10, 11, .88) 40%,
-      rgba(10, 10, 11, .96) 72%,
-      var(--void) 100%);
   --scanlines: repeating-linear-gradient(180deg, rgba(0, 0, 0, .07) 0 1px, rgba(0, 0, 0, 0) 1px 3px);
-  --hero-wash: .16;
 }
 
 /* Poster ---------------------------------------------------------------- */
@@ -416,31 +371,18 @@ html[data-lab="b"] {
   --glow-alert: none;
   --glow-soft: none;
   --text-glow: none;
-  --grain-opacity: 0;
   --rail: var(--line);
   --chip-bg: transparent;
   --chip-text: #98a1b0;
-  --hero-scrim: linear-gradient(180deg,
-      rgba(5, 5, 8, .45) 0%,
-      rgba(5, 5, 8, .18) 38%,
-      rgba(5, 5, 8, .92) 82%,
-      var(--void) 100%);
   /* The stars keep their brightness at the frame's edges and give way where
      the copy sits: a radial darkening centred on the copy, measured so the
      brightest pixel behind a letter is a star at 10% of its own light. */
-  --hero-veil: radial-gradient(74% 48% at 50% 50%,
-      rgba(5, 5, 8, .92) 0%,
-      rgba(5, 5, 8, .74) 42%,
-      rgba(5, 5, 8, 0) 80%);
-  --hero-wash: .13;
-  --starfield: url('/assets/art/starfield.svg');
 
   --font-text: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif;
   --track-label: .20em;
   --track-display: .06em;
   --track-hero: .06em;
   --step-hero: clamp(30px, 9.6vw, 138px);
-  --dur-crawl: 64s;
 }
 
 @media (max-width: 700px) {
@@ -449,12 +391,7 @@ html[data-lab="b"] {
   html[data-lab="b"] { --track-label: .15em; --track-hero: .04em; }
 }
 
-/* Reduced motion, the state half. The durations go to zero rather than the
-   transitions being removed, so every state still arrives — it arrives at
-   once, with no fade to follow. The slow moves (the crawl, the hero drift)
-   are stopped where they are declared in notebook.css, which is also where
-   the reduced block removes the fade and the pause control that only exist
-   for them. */
+/* Apply state changes immediately when the reader requests reduced motion. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-sweep: 0s;

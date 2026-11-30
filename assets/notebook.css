@@ -107,11 +107,6 @@ h1, h2, h3, p, figure, blockquote, ul, ol, dl, dd, dt { margin: 0; }
   margin-inline: auto;
 }
 
-.visually-hidden {
-  position: absolute; width: var(--hair); height: var(--hair); padding: 0; margin: calc(-1 * var(--hair));
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
-
 .skip {
   position: fixed; left: var(--space-3); top: var(--skip-offset); z-index: 20;
   background: var(--star); color: var(--void); padding: var(--space-2);
@@ -166,72 +161,13 @@ h1, h2, h3, p, figure, blockquote, ul, ol, dl, dd, dt { margin: 0; }
 .card:hover .card-title,
 .card:focus-visible .card-title { --sweep: 1; }
 
-/* Hero -------------------------------------------------------------------- */
-
-.hero {
-  position: relative; isolation: isolate;
-  min-height: var(--hero-min);
-  display: flex; align-items: flex-end;
-  overflow: clip;
-  margin-bottom: var(--space-section);
-  background: var(--void);
-}
-.hero img {
-  position: absolute; inset: 0; z-index: -3;
-  width: 100%; height: 100%; max-width: none;
-  object-fit: cover; object-position: 50% 40%;
-}
-.hero::before {
-  content: "";
-  position: absolute; inset: 0; z-index: -1;
-  background-image: var(--grain);
-  background-size: var(--grain-size) var(--grain-size);
-  background-repeat: repeat;
-  opacity: var(--grain-opacity);
-  pointer-events: none;
-}
-.hero::after {
-  content: "";
-  position: absolute; inset: 0; z-index: -1;
-  background: var(--vignette), var(--hero-scrim);
-}
-.hero-inner { padding-block: var(--space-section) var(--space-5); }
-.hero h1 {
-  font: var(--step-hero)/.92 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: var(--track-hero);
-  color: var(--star);
-  text-shadow: var(--text-glow);
-}
-.hero .lede { color: var(--starlight); }
-
-/* The star field is a poster-only layer: display:none elsewhere, so its
-   background image is never fetched on a page that does not show it. */
-.starfield { display: none; }
-
-@keyframes hero-drift {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
-}
-
 /* Skeleton ---------------------------------------------------------------- */
 
-/* What a page shows where a picture has not arrived. A frame, the raised
-   panel, and a label naming what is coming — no shimmer, because the site does
-   not animate to fill time. It sits behind the photograph (z-index -4, the
-   image is -3), so the frame is visible while the file is in flight and is
-   covered the moment it paints; if the file fails, the label is what remains.
-   Under data-lab="a" the photograph is deliberately a faint wash over a lit
-   panel, so a second panel behind it would read as content: the identity turns
-   the skeleton off. */
+/* A static frame and label for an image in flight. */
 .skeleton {
   display: block;
   background: var(--panel);
   border: var(--border-hair);
-}
-.skeleton-hero {
-  position: absolute; inset: 0; z-index: -4;
-  border: 0;
 }
 .skeleton-label {
   position: absolute;
@@ -241,49 +177,6 @@ h1, h2, h3, p, figure, blockquote, ul, ol, dl, dd, dt { margin: 0; }
   text-transform: uppercase; letter-spacing: var(--track-label);
   color: var(--dust);
 }
-
-/* Crawl ------------------------------------------------------------------- */
-
-/* The opening statement, set as if it were leaving the frame: a plane that
-   tips a few degrees, drifting --crawl-travel up and back over --dur-crawl,
-   inside a box whose own edges fade. The drift stays inside --crawl-pad of
-   padding, so no glyph ever enters the fade or the clip: the words stay at full
-   contrast at both ends of the move. The reader stops it with the Hold switch,
-   which is the pause control WCAG 2.2.2 asks for, and prefers-reduced-motion
-   removes the motion, the tilt and the fade together. */
-.crawl {
-  position: relative;
-  padding-block: var(--crawl-pad);
-  overflow: hidden;
-  mask-image: var(--crawl-mask);
-  -webkit-mask-image: var(--crawl-mask);
-}
-.crawl .lede {
-  max-width: var(--max-crawl);
-  animation: crawl-drift var(--dur-crawl) linear infinite alternate;
-}
-@keyframes crawl-drift {
-  from { transform: perspective(var(--crawl-perspective)) rotateX(var(--crawl-tilt, 0deg)) translateY(0); }
-  to   { transform: perspective(var(--crawl-perspective)) rotateX(var(--crawl-tilt, 0deg)) translateY(calc(-1 * var(--crawl-travel))); }
-}
-/* The pause control: a drawn box, not a glyph, so its state is a fill. */
-.crawl-switch:checked ~ .crawl .lede { animation-play-state: paused; }
-.crawl-hold {
-  margin-top: var(--space-2);
-  font: var(--step-1)/var(--leading-body) var(--font-mono);
-  text-transform: uppercase; letter-spacing: var(--track-label);
-  color: var(--dust);
-}
-.crawl-hold label { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: var(--space-half); cursor: pointer; }
-.crawl-hold label::before {
-  content: ""; flex: none;
-  width: var(--switch); height: var(--switch);
-  border: var(--hair) solid var(--dust);
-}
-.crawl-switch:checked ~ .crawl-hold label::before { background: var(--state); border-color: var(--state); }
-.crawl-switch:focus-visible ~ .crawl-hold label { outline: var(--ring) solid var(--state); outline-offset: var(--space-half); color: var(--star); }
-.crawl-hold label:hover::before { border-color: var(--star); }
-.crawl-hold label:active::before { background: var(--dust); }
 
 /* Type -------------------------------------------------------------------- */
 
@@ -1377,39 +1270,6 @@ mjx-container[display="true"] { margin-block: var(--space-3) !important; }
    doing every job, mono for anything the machine says, a scanline so fine it
    only changes the ground, gauge rails on every section. Everything emissive
    carries the two-layer bloom. */
-html[data-lab="a"] .hero {
-  background-image: none;
-  min-height: var(--hero-min-instrument);
-}
-html[data-lab="a"] .hero img {
-  opacity: var(--hero-wash);
-  filter: saturate(.45) contrast(1.08);
-  animation: hero-drift var(--dur-slow) var(--ease-soft) infinite alternate;
-}
-/* The photograph here is a faint wash over a lit panel, so a second panel
-   behind it would read as content. */
-html[data-lab="a"] .hero .skeleton { display: none; }
-html[data-lab="a"] .hero h1 {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  line-height: 1;
-  color: var(--accent);
-  text-shadow: var(--text-glow);
-}
-/* The readout frame around the hero copy: two ticks, no box. */
-html[data-lab="a"] .hero-inner { position: relative; padding-block: var(--space-section); }
-html[data-lab="a"] .hero-inner::before,
-html[data-lab="a"] .hero-inner::after {
-  content: "";
-  position: absolute;
-  width: var(--space-4); height: var(--space-4);
-  border: var(--hair) solid var(--accent);
-  box-shadow: var(--glow-accent);
-  pointer-events: none;
-}
-html[data-lab="a"] .hero-inner::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
-html[data-lab="a"] .hero-inner::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
-
 html[data-lab="a"] .home-link {
   padding-inline: var(--space-1);
   border: var(--hair) solid var(--accent);
@@ -1426,16 +1286,6 @@ html[data-lab="a"] .decal {
   letter-spacing: var(--track-chip);
   padding: 0 var(--space-1);
 }
-
-/* No crawl here: a panel shows a readout, and text does not drift. */
-html[data-lab="a"] .crawl {
-  padding-block: var(--space-3) 0;
-  mask-image: none;
-  -webkit-mask-image: none;
-}
-html[data-lab="a"] .crawl .lede { animation: none; }
-html[data-lab="a"] .crawl-hold,
-html[data-lab="a"] .crawl-switch { display: none; }
 
 /* Section names are machine labels here, not poster lines. */
 html[data-lab="a"] .section-title {
@@ -1506,46 +1356,6 @@ html[data-lab="a"] body::after {
 
 /* Identity B — poster --------------------------------------------------- */
 
-/* A star field over a faint nebula, the masthead as a poster title, one cold
-   highlight, and the opening statement on a crawl plane. No glow anywhere: a
-   poster is printed. Nothing but the crawl moves. */
-html[data-lab="b"] .hero {
-  min-height: var(--hero-min-poster);
-  align-items: center;
-  text-align: center;
-  background-image: none;
-}
-html[data-lab="b"] .hero::after {
-  background: var(--hero-veil), var(--vignette), var(--hero-scrim);
-}
-html[data-lab="b"] .hero img {
-  opacity: var(--hero-wash);
-  filter: saturate(.35) brightness(1.05);
-  animation: none;
-  object-position: 50% 35%;
-}
-html[data-lab="b"] .hero .skeleton { display: none; }
-html[data-lab="b"] .starfield {
-  display: block;
-  position: absolute; inset: 0; z-index: -2;
-  background: var(--starfield) repeat;
-  background-size: auto;
-  opacity: .85;
-  pointer-events: none;
-}
-html[data-lab="b"] .hero-inner {
-  padding-block: var(--space-open);
-  display: flex; flex-direction: column; align-items: center;
-}
-html[data-lab="b"] .hero h1 { line-height: 1; }
-html[data-lab="b"] .hero .lede {
-  margin-inline: auto;
-  color: var(--starlight);
-  letter-spacing: var(--track-hero);
-  text-align: center;
-}
-html[data-lab="b"] .crawl { --crawl-tilt: 4deg; width: 100%; padding-block: var(--crawl-pad); }
-html[data-lab="b"] .crawl-hold { margin-inline: auto; }
 html[data-lab="b"] .topic-list { justify-content: center; }
 
 html[data-lab="b"] .site-header { border-bottom: var(--border-hair); }
@@ -1591,8 +1401,6 @@ html[data-lab="b"] .empty-title { color: var(--star); }
 @media (max-width: 700px) {
   .site-header { font-size: var(--step-0); letter-spacing: var(--track-label); column-gap: var(--space-2); }
   .site-header nav { gap: var(--space-1); }
-  .hero { min-height: var(--hero-min-poster); }
-  .hero h1 { font-size: var(--step-hero); }
   .topic-list { font-size: var(--step-2); }
   .plates { grid-template-columns: 1fr; }
   .plate img { aspect-ratio: 3 / 2; }
@@ -1600,7 +1408,6 @@ html[data-lab="b"] .empty-title { color: var(--star); }
   .repo-row { grid-template-columns: 1fr; gap: var(--space-half); padding-block: var(--space-2); }
   .entry-date { font-size: var(--step-1); }
   .entry-dek { grid-column: 1; }
-  .crawl { padding-block: var(--space-5); }
   .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-2); }
   .cast-name { font-size: var(--step-3); }
   .ident { grid-template-columns: 1fr; gap: 0; }
@@ -1613,19 +1420,10 @@ html[data-lab="b"] .empty-title { color: var(--star); }
   .table-note { max-width: none; }
 }
 
-/* Between 420 and 480 the four links fit at --step-0 only with their tracking
-   given up: at 420 the wordmark and nav need 397px and the row has 388. The
-   tracking is the first thing to go because the type is already the smallest
-   step the header uses at that width; below 420 the type drops as well. */
 @media (max-width: 480px) {
   .site-header { letter-spacing: var(--track-display); }
 }
 
-/* Below 420 the wordmark and four links will not fit at --step-1: they need
-   373px and a 360 viewport has 324. So the header drops to --step-header and
-   closes its gaps, and stays one row. The link padding is set above with the
-   rest of the header, so every phone width clears the 24px target rather than
-   only the smallest one. */
 @media (max-width: 419px) {
   .site-header { font-size: var(--step-header); letter-spacing: var(--track-display); column-gap: var(--space-1); }
   .site-header nav { gap: var(--space-1); }
@@ -1633,14 +1431,6 @@ html[data-lab="b"] .empty-title { color: var(--star); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  /* The instrument identity declares the hero drift as `html[data-lab="a"]
-     .hero img`, which outranks a bare `.hero img`; without the attribute here
-     the photograph keeps drifting for the readers who asked it not to. */
-  html[data-lab] .hero img { animation: none; }
-  .hero img { animation: none; }
-  .crawl .lede { animation: none; transform: none; }
-  .crawl { mask-image: none; -webkit-mask-image: none; }
-  .crawl-hold, .crawl-switch { display: none; }
   /* The state fades are zeroed in tokens.css; these are the moves, which have
      no duration to zero. */
   .prose figure img,

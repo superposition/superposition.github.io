@@ -171,7 +171,7 @@ sitemap: false
     </div>
 
     <div class="sg-example">
-      <p class="kicker">Skeleton · the home hero while the photograph is in flight</p>
+      <p class="kicker">Skeleton · an image in flight</p>
       <div class="skeleton" style="position: relative; height: 220px;">
         <span class="skeleton-label">Loading the Carina Nebula</span>
       </div>
@@ -234,13 +234,6 @@ sitemap: false
     </div>
 
     <div class="sg-example">
-      <p class="kicker">Crawl</p>
-      <div class="crawl">
-        <p class="lede">The home page opening statement, on a plane that tips four degrees in the poster identity, drifting 26px over 52 to 64 seconds inside a frame whose edges fade. It stops on request with the Hold control, and disappears under reduced motion together with the tilt and the fade.</p>
-      </div>
-    </div>
-
-    <div class="sg-example">
       <p class="kicker">Poster, three ways</p>
       {%- assign mage = site.data.campaigns | where: "slug", "mage" | first -%}
       {%- assign coatcheck = site.data.campaigns | where: "slug", "coatcheck" | first -%}
@@ -284,9 +277,9 @@ sitemap: false
       <caption>The three identities, measured</caption>
       <thead><tr><th scope="col">Identity</th><th scope="col">Ground</th><th scope="col">Accent</th><th scope="col">Type</th><th scope="col">What it does</th></tr></thead>
       <tbody>
-        <tr><td><code>c</code> shipped</td><td>#000000</td><td>amber 13.07:1; cyan state</td><td>Anton caps, serif body, Plex Mono</td><td>The NASA photograph at full strength with grain and vignette, gauge rails, HUD frames, chips, and one crawl on the home page.</td></tr>
-        <tr><td><code>a</code> instrument</td><td>#0a0a0b</td><td>amber 12.3:1; cyan state</td><td>Plex Mono everywhere</td><td>Amber phosphor on carbon: scanlines, gauge rails, corner brackets, log entries. No crawl, and nothing drifts but the sensor feed.</td></tr>
-        <tr><td><code>b</code> poster</td><td>#050508</td><td>cyan 12.5:1</td><td>Anton caps, sans body</td><td>A star field over a faint nebula, a tracked masthead, the opening statement as a crawl, and no glow anywhere.</td></tr>
+        <tr><td><code>c</code> shipped</td><td>#000000</td><td>amber 13.07:1; cyan state</td><td>Anton caps, serif body, Plex Mono</td><td>Gauge rails, HUD frames, and chips. The home page opens with the Superposition fly-through.</td></tr>
+        <tr><td><code>a</code> instrument</td><td>#0a0a0b</td><td>amber 12.3:1; cyan state</td><td>Plex Mono everywhere</td><td>Amber phosphor on carbon with scanlines, gauge rails, corner brackets, and log entries.</td></tr>
+        <tr><td><code>b</code> poster</td><td>#050508</td><td>cyan 12.5:1</td><td>Anton caps, sans body</td><td>A tracked masthead and flat color for a printed poster look.</td></tr>
       </tbody>
     </table>
     <p class="meta">The default is the recommendation. The other two stay because the exercise was to see them side by side, and each costs one block of tokens and one scoped block of rules.</p>

@@ -1,9 +1,6 @@
-const footer = `<footer class="site-footer wide">
-  <div class="wrap">
-    <p>Superposition · Notes on mathematics, AI, and the systems behind them</p>
-    <p><a href="#storybook-root">RSS</a> <span aria-hidden="true">/</span> <a href="#storybook-root">GitHub</a> <span aria-hidden="true">/</span> <a href="#storybook-root">Image credits</a> <span aria-hidden="true">/</span> <a href="#storybook-root">Design system</a> <span aria-hidden="true">/</span> <a href="#storybook-root">Series</a> <span aria-hidden="true">/</span> <a href="#storybook-root">Now showing</a> <span aria-hidden="true">/</span> <a href="#storybook-root">Say hello</a></p>
-  </div>
-</footer>`;
+const footer = '<footer class="site-footer wide"><nav aria-label="Footer">' +
+  '<a href="#storybook-root">Repositories</a><a href="#storybook-root">About</a><a href="#storybook-root">GitHub</a>' +
+  '</nav></footer>';
 
 export default {
   title: 'Components/Footer',
@@ -12,7 +9,7 @@ export default {
     docs: {
       description: {
         component:
-          'The credits and social row, on every page: the subtitle, then the seven ways out — including the Series and Now showing links the header hides below 640px, which is what keeps exactly one reachable copy of each at every width. --step-1 mono upper case in --dust (7.51:1), links in --starlight (15.44:1) with 4px of block padding so each is a 31.4px target, one hairline above. The separators are aria-hidden, so a screen reader hears seven links and no slashes.',
+          'The shared footer links to Repositories, About, and GitHub.',
       },
     },
   },
